@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --surface-2: #f3f1ec; --text: #1f2421; --muted: #5d655f;
+    --border: #e2ded5; --accent: #2f7d5b; --accent-soft: #e4f2ea; --warn: #9a5b00; --warn-soft: #fbf0dc;
+    --danger: #a3332b; --danger-soft: #fbe6e3; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+    --radius: 12px; --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141716; --surface: #1c201e; --surface-2: #232825; --text: #e8ece9; --muted: #a2aba5;
+      --border: #313833; --accent: #6cc59a; --accent-soft: #1f3329; --warn: #e3b35c; --warn-soft: #3a2f1a;
+      --danger: #f08a80; --danger-soft: #3d2220; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--font); }
+  a { color: var(--accent); }
+  header.hero { background: linear-gradient(135deg, var(--accent-soft), var(--surface-2)); border-bottom: 1px solid var(--border); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  header.hero .wrap { padding-top: 40px; padding-bottom: 28px; }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0 0 6px; letter-spacing: -.01em; }
+  .subtitle { color: var(--muted); margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 22px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
+  .stat .label { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .stat .value { font-size: 1.25rem; font-weight: 650; margin-top: 2px; }
+  nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border); }
+  nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; scrollbar-width: thin; }
+  nav.toc a { white-space: nowrap; text-decoration: none; color: var(--muted); padding: 6px 10px; border-radius: 999px; font-size: .9rem; }
+  nav.toc a:hover { background: var(--surface-2); color: var(--text); }
+  main section { padding: 28px 0 8px; scroll-margin-top: 56px; }
+  h2 { font-size: 1.45rem; margin: 0 0 14px; padding-bottom: 6px; border-bottom: 2px solid var(--accent-soft); }
+  h3 { font-size: 1.1rem; margin: 18px 0 8px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 12px 0; box-shadow: var(--shadow); }
+  .grid-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin: 10px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; font-size: .78rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.danger { background: var(--danger-soft); color: var(--danger); }
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+  .callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+  details.recipe { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 10px 0; box-shadow: var(--shadow); }
+  details.recipe > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  details.recipe > summary::-webkit-details-marker { display: none; }
+  details.recipe > summary .meta { color: var(--muted); font-weight: 400; font-size: .9rem; }
+  details.recipe .body { padding: 0 16px 14px; }
+  ul.checklist { list-style: none; padding-left: 0; }
+  ul.checklist li { padding: 4px 0; }
+  ul.checklist label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+  ul.sources { columns: 2 320px; padding-left: 18px; }
+  ul.sources li { break-inside: avoid; margin-bottom: 4px; word-break: break-word; }
+  footer { color: var(--muted); font-size: .85rem; padding: 28px 0 40px; border-top: 1px solid var(--border); margin-top: 28px; }
+  @media print {
+    nav.toc { display: none; }
+    body { background: #fff; color: #000; font-size: 11pt; }
+    .card, details.recipe, .table-wrap, .stat { box-shadow: none; }
+    details.recipe { break-inside: avoid; }
+    details.recipe:not([open]) > .body { display: block; }
+    section { break-inside: auto; }
+    a { color: #000; text-decoration: underline; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>{{TITLE}}</h1>
+    <p class="subtitle">{{SUBTITLE}}</p>
+    <div class="stats">
+{{STATS_HTML}}
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#weekly-menu">Weekly menu</a>
+    <a href="#daily-plans">Daily plans</a>
+    <a href="#recipes">Recipes</a>
+    <a href="#nutrition">Nutrition</a>
+    <a href="#shopping-list">Shopping list</a>
+    <a href="#prep-schedule">Prep schedule</a>
+    <a href="#budget">Budget</a>
+    <a href="#diet-notes">Diet &amp; allergies</a>
+    <a href="#sources">Sources</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section id="overview">
+    <h2>Overview</h2>
+{{OVERVIEW_HTML}}
+  </section>
+
+  <section id="weekly-menu">
+    <h2>Weekly menu</h2>
+{{WEEKLY_MENU_HTML}}
+  </section>
+
+  <section id="daily-plans">
+    <h2>Daily plans</h2>
+    <div class="grid-days">
+{{DAILY_PLANS_HTML}}
+    </div>
+  </section>
+
+  <section id="recipes">
+    <h2>Recipes</h2>
+{{RECIPES_HTML}}
+  </section>
+
+  <section id="nutrition">
+    <h2>Nutrition</h2>
+{{NUTRITION_HTML}}
+  </section>
+
+  <section id="shopping-list">
+    <h2>Shopping list</h2>
+{{SHOPPING_LIST_HTML}}
+  </section>
+
+  <section id="prep-schedule">
+    <h2>Prep schedule</h2>
+{{PREP_SCHEDULE_HTML}}
+  </section>
+
+  <section id="budget">
+    <h2>Budget</h2>
+{{BUDGET_HTML}}
+  </section>
+
+  <section id="diet-notes">
+    <h2>Diet &amp; allergy notes</h2>
+{{DIET_NOTES_HTML}}
+  </section>
+
+  <section id="sources">
+    <h2>Sources</h2>
+{{SOURCES_HTML}}
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">{{FOOTER_TEXT}}</div>
+</footer>
+
+<script>
+  // Remember ticked shopping-list items in this browser only (optional convenience).
+  (function () {
+    var key = 'meal-plan-checks:' + document.title;
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { saved = {}; }
+    document.querySelectorAll('ul.checklist input[type=checkbox]').forEach(function (box, i) {
+      box.checked = !!saved[i];
+      box.addEventListener('change', function () {
+        saved[i] = box.checked;
+        try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) { /* storage unavailable */ }
+      });
+    });
+  })();
+</script>
+</body>
+</html>

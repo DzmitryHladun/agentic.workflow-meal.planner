@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+
+# secrets / local overrides (never commit)
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# MCP server response cache
+.cache/
+
+# transient workflow files
+runs/**/*.tmp
+runs/**/.state.lock/
+runs/current-run
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

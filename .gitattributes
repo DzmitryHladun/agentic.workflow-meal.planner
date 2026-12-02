@@ -1,0 +1,6 @@
+# Keep LF everywhere so scripts, hooks and artifacts are identical on every OS.
+* text=auto eol=lf
+
+# Run folders are hash-pinned (sha256s in state.json, the approved plan hash):
+# store them byte-exact so a checkout never alters an artifact's hash.
+runs/** -text

@@ -1,0 +1,19 @@
+{
+  "name": "meal-grocery-planner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agentic Meal & Grocery Planner workflow for Claude Code (coordinator + subagents, skills, hooks, MCP).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:live": "node --test \"tests/live/*.test.mjs\"",
+    "mcp": "node mcp/meal-data/server.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "zod": "3.25.76"
+  }
+}

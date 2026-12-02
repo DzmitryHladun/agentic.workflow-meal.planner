@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "meal-data": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/mcp/meal-data/server.mjs"],
+      "env": {
+        "MEALDB_API_KEY": "${MEALDB_API_KEY:-1}",
+        "OFF_USER_AGENT": "${OFF_USER_AGENT:-claude-learning-meal-planner/1.0 (education project)}"
+      }
+    }
+  }
+}

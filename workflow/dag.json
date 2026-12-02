@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "workflow": "meal-grocery-planner",
+  "max_gate_retries": 3,
+  "max_attempts_per_node": 2,
+  "flags": {
+    "medical_diet": "Confirmed requirements include a medical or therapeutic diet (e.g. diabetes, celiac, low-sodium, pregnancy, kidney disease).",
+    "calorie_targets": "Household wants calorie/macro targets enforced (default on; off only if the user explicitly opts out)."
+  },
+  "nodes": [
+    {
+      "id": "requirements-formalizer",
+      "artifact": "artifacts/01-requirements.md",
+      "depends_on": [],
+      "description": "Formalizes request + clarifying Q&A into structured requirements."
+    },
+    {
+      "id": "nutrition-target-calculator",
+      "artifact": "artifacts/02-nutrition-targets.md",
+      "depends_on": ["requirements-formalizer"],
+      "description": "Daily energy and macro targets per household member."
+    },
+    {
+      "id": "recipe-researcher",
+      "artifact": "artifacts/03-recipes.md",
+      "depends_on": ["requirements-formalizer"],
+      "description": "Candidate recipe pool with sources, prep time, allergen screen."
+    },
+    {
+      "id": "recipe-nutrition-analyst",
+      "artifact": "artifacts/04-recipe-nutrition.md",
+      "depends_on": ["recipe-researcher"],
+      "description": "Per-serving nutrition for every candidate recipe."
+    },
+    {
+      "id": "menu-composer",
+      "artifact": "artifacts/05-menu.md",
+      "depends_on": ["nutrition-target-calculator", "recipe-nutrition-analyst"],
+      "description": "Assigns recipes to day x meal slots with per-person portions."
+    },
+    {
+      "id": "grocery-list-builder",
+      "artifact": "artifacts/06-grocery-list.md",
+      "depends_on": ["menu-composer"],
+      "description": "Consolidated shopping list with quantities and cited local prices."
+    },
+    {
+      "id": "prep-scheduler",
+      "artifact": "artifacts/07-prep-schedule.md",
+      "depends_on": ["menu-composer"],
+      "description": "Batch-cooking and daily prep schedule with active minutes."
+    },
+    {
+      "id": "diet-compliance-reviewer",
+      "artifact": "artifacts/08-diet-compliance.md",
+      "depends_on": ["menu-composer"],
+      "condition": "medical_diet",
+      "description": "Reviews the menu against guidelines for the confirmed medical diet."
+    },
+    {
+      "id": "budget-aggregator",
+      "artifact": "artifacts/09-budget.md",
+      "depends_on": ["grocery-list-builder"],
+      "description": "Aggregates costs into weekly, daily and per-person totals."
+    },
+    {
+      "id": "validator",
+      "artifact": "artifacts/10-validation-report.md",
+      "depends_on": ["budget-aggregator", "prep-scheduler", "diet-compliance-reviewer"],
+      "kind": "quality-gate",
+      "description": "Evaluates all active quality gates; PASS/FAIL per gate with findings."
+    },
+    {
+      "id": "weekly-plan-builder",
+      "artifact": "artifacts/11-weekly-plan.md",
+      "depends_on": ["validator"],
+      "requires": "gates_passed",
+      "description": "Synthesizes all validated artifacts into the weekly plan (approval candidate)."
+    },
+    {
+      "id": "html-builder",
+      "artifact": "output/meal-plan.html",
+      "depends_on": ["weekly-plan-builder"],
+      "requires": "approval",
+      "description": "Renders the approved weekly plan as a standalone HTML page."
+    }
+  ],
+  "gates": {
+    "G1": { "name": "Allergen-free", "owners": ["menu-composer"], "escalate": ["recipe-researcher"] },
+    "G2": { "name": "Diet respected per person", "owners": ["menu-composer"], "escalate": ["recipe-researcher"] },
+    "G3": { "name": "Daily energy within +/-10% of target", "owners": ["menu-composer"], "escalate": ["recipe-nutrition-analyst"], "condition": "calorie_targets" },
+    "G4": { "name": "Grocery total within budget", "owners": ["grocery-list-builder"], "escalate": ["menu-composer"] },
+    "G5": { "name": "Prep time within limits", "owners": ["prep-scheduler"], "escalate": ["menu-composer"] },
+    "G6": { "name": "Variety (no recipe served more than twice, excl. planned leftovers)", "owners": ["menu-composer"], "escalate": [] },
+    "G7": { "name": "All requested slots filled", "owners": ["menu-composer"], "escalate": [] },
+    "G8": { "name": "Every recipe and price links to a real source", "owners": [], "escalate": [], "owner_from_findings": true },
+    "G9": { "name": "Medical diet compliance", "owners": ["menu-composer"], "escalate": ["recipe-researcher"], "condition": "medical_diet" }
+  }
+}

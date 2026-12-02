@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "enabledMcpjsonServers": ["meal-data"],
+  "permissions": {
+    "allow": [
+      "mcp__meal-data",
+      "WebSearch",
+      "WebFetch",
+      "Read(runs/**)",
+      "Edit(runs/**)",
+      "Bash(node .claude/skills/workflow-state/scripts/state.mjs *)",
+      "Bash(node .claude/skills/artifact-validator/scripts/check-artifact.mjs *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/approval-gate-guard.mjs"] }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/artifact-ownership-guard.mjs"] }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/post-write-state.mjs"] }
+        ]
+      },
+      {
+        "matcher": "mcp__meal-data__.*|WebSearch|WebFetch",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/external-call-log.mjs"] }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/approval-recorder.mjs"] }
+        ]
+      }
+    ]
+  }
+}
